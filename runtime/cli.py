@@ -83,7 +83,9 @@ def cmd_demo(driver: FermionDriver) -> int:
     print("========================================================================")
     print("   STAGE 1: Master Diagnostics and Symplectic Algebra")
     print("========================================================================")
-    cmd_diagnostics(driver)
+    status = cmd_diagnostics(driver)
+    if status:
+        return status
 
     print("\n========================================================================")
     print("   STAGE 2: Ab-Initio Molecular Ground State Phase Estimation")
@@ -93,7 +95,9 @@ def cmd_demo(driver: FermionDriver) -> int:
     print("\n========================================================================")
     print("   STAGE 3: Non-Abelian Anyon Braiding & Braid Group Representations")
     print("========================================================================")
-    cmd_anyon(driver)
+    status = cmd_anyon(driver)
+    if status:
+        return status
 
     print("\n========================================================================")
     print("   STAGE 4: Fault-Tolerant Surface Code & Blossom MWPM Decoding")
