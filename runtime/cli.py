@@ -1,8 +1,9 @@
+from __future__ import annotations
+
 import argparse
 import sys
 import time
 from typing import List
-from runtime.driver import FermionDriver
 from runtime.decoders.mwpm import MWPMDecoder
 from runtime.visualizer.circuit import format_ascii_circuit
 from runtime.visualizer.lattice import format_surface_code_lattice
@@ -114,6 +115,12 @@ def cmd_demo(driver: FermionDriver) -> int:
     print("========================================================================")
     return 0
 
+def positive_int(value: str) -> int:
+    number = int(value)
+    if number <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return number
+
 def main():
     parser = argparse.ArgumentParser(
         prog="fermion",
@@ -126,13 +133,15 @@ def main():
     qpe_p.add_argument("--bits", type=int, default=6, help="Phase estimation precision bits")
 
     chsh_p = subparsers.add_parser("chsh", help="Run Bell-CHSH non-locality test")
-    chsh_p.add_argument("--shots", type=int, default=500, help="Shots per measurement setting")
+    chsh_p.add_argument("--shots", type=positive_int, default=500, help="Shots per measurement setting")
 
     subparsers.add_parser("anyon", help="Verify non-Abelian anyon braiding relations")
     subparsers.add_parser("ecc", help="Run surface code syndrome extraction and MWPM decoding")
     subparsers.add_parser("demo", help="Run comprehensive multi-stage end-to-end demonstration")
 
     args = parser.parse_args()
+
+    from runtime.driver import FermionDriver
 
     driver = FermionDriver()
 
