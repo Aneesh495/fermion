@@ -28,3 +28,21 @@ class TestDemoStatus(unittest.TestCase):
                 stack.enter_context(patch.object(cli, stage, return_value=0))
             self.assertEqual(cli.cmd_demo(object()), 0)
             self.assertIn("All Subsystems Verified Successfully", out.getvalue())
+
+
+class TestQpeArguments(unittest.TestCase):
+    def test_nonpositive_precision_fails_before_loading_the_simulator(self):
+        import subprocess
+        import sys
+
+        for value in ("0", "-1"):
+            with self.subTest(value=value):
+                result = subprocess.run(
+                    [sys.executable, "-m", "runtime.cli", "qpe", "--bits", value],
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                )
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("--bits: must be a positive integer", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
