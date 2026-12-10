@@ -130,7 +130,7 @@ def main():
 
     subparsers.add_parser("diagnostics", help="Run master diagnostics suite across all modules")
     qpe_p = subparsers.add_parser("qpe", help="Run molecular Quantum Phase Estimation")
-    qpe_p.add_argument("--bits", type=int, default=6, help="Phase estimation precision bits")
+    qpe_p.add_argument("--bits", type=positive_int, default=6, help="Phase estimation precision bits")
 
     chsh_p = subparsers.add_parser("chsh", help="Run Bell-CHSH non-locality test")
     chsh_p.add_argument("--shots", type=positive_int, default=500, help="Shots per measurement setting")
