@@ -9,7 +9,7 @@ from runtime import cli
 class TestDemoStatus(unittest.TestCase):
     def test_failed_stage_stops_demo(self):
         stages = ("cmd_diagnostics", "cmd_qpe", "cmd_anyon", "cmd_ecc", "cmd_chsh")
-        for failing in ("cmd_diagnostics", "cmd_anyon"):
+        for failing in stages:
             with self.subTest(failing=failing), contextlib.ExitStack() as stack:
                 out = stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
                 mocks = {
@@ -18,7 +18,8 @@ class TestDemoStatus(unittest.TestCase):
                 }
                 self.assertEqual(cli.cmd_demo(object()), 1)
                 mocks[failing].assert_called_once()
-                mocks["cmd_chsh"].assert_not_called()
+                for later in stages[stages.index(failing) + 1:]:
+                    mocks[later].assert_not_called()
                 self.assertNotIn("All Subsystems Verified Successfully", out.getvalue())
 
     def test_successful_demo_reports_success(self):

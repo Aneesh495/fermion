@@ -91,7 +91,9 @@ def cmd_demo(driver: FermionDriver) -> int:
     print("\n========================================================================")
     print("   STAGE 2: Ab-Initio Molecular Ground State Phase Estimation")
     print("========================================================================")
-    cmd_qpe(driver, bits=6)
+    status = cmd_qpe(driver, bits=6)
+    if status:
+        return status
 
     print("\n========================================================================")
     print("   STAGE 3: Non-Abelian Anyon Braiding & Braid Group Representations")
@@ -103,12 +105,16 @@ def cmd_demo(driver: FermionDriver) -> int:
     print("\n========================================================================")
     print("   STAGE 4: Fault-Tolerant Surface Code & Blossom MWPM Decoding")
     print("========================================================================")
-    cmd_ecc(driver)
+    status = cmd_ecc(driver)
+    if status:
+        return status
 
     print("\n========================================================================")
     print("   STAGE 5: Quantum Non-Locality & Bell-CHSH Violation")
     print("========================================================================")
-    cmd_chsh(driver, shots=500)
+    status = cmd_chsh(driver, shots=500)
+    if status:
+        return status
 
     print("\n========================================================================")
     print("   DEMONSTRATION COMPLETE: All Subsystems Verified Successfully")
