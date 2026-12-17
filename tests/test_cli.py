@@ -47,3 +47,22 @@ class TestQpeArguments(unittest.TestCase):
                 self.assertEqual(result.returncode, 2, result.stderr)
                 self.assertIn("--bits: must be a positive integer", result.stderr)
                 self.assertNotIn("Traceback", result.stderr)
+
+
+class TestCHSHResult(unittest.TestCase):
+    def test_demonstration_does_not_claim_success_without_violation(self):
+        from unittest.mock import Mock
+
+        driver = Mock()
+        driver.run_chsh_test.return_value = {
+            "E00": 0.5, "E01": 0.5, "E10": 0.5, "E11": -0.5,
+            "S": 2.0, "violates_classical": False,
+        }
+        with contextlib.ExitStack() as stack:
+            out = stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            for stage in ("cmd_diagnostics", "cmd_qpe", "cmd_anyon", "cmd_ecc"):
+                stack.enter_context(patch.object(cli, stage, return_value=0))
+            self.assertEqual(cli.cmd_demo(driver), 1)
+        driver.run_chsh_test.assert_called_once_with(shots=500)
+        self.assertIn("No Bell inequality violation observed", out.getvalue())
+        self.assertNotIn("All Subsystems Verified Successfully", out.getvalue())
