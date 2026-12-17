@@ -53,8 +53,10 @@ def cmd_chsh(driver: FermionDriver, shots: int = 500) -> int:
     print(f"[+] Classical Limit:     2.0000")
     print(f"[+] Quantum Cirel'son:   2.8284")
     if res['violates_classical']:
-        print(f"[+] RESULT: Bell inequality VIOLATED by {res['S'] - 2.0:+.4f} (Quantum Non-Locality Proven)!")
-    return 0
+        print(f"[+] RESULT: Bell inequality VIOLATED by {res['S'] - 2.0:+.4f}!")
+        return 0
+    print("[-] No Bell inequality violation observed in this run.")
+    return 1
 
 def cmd_anyon(driver: FermionDriver) -> int:
     print(BANNER)
