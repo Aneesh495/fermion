@@ -4,7 +4,6 @@ import argparse
 import sys
 import time
 from typing import List
-from runtime.decoders.mwpm import MWPMDecoder
 from runtime.visualizer.circuit import format_ascii_circuit
 from runtime.visualizer.lattice import format_surface_code_lattice
 
@@ -71,6 +70,8 @@ def cmd_anyon(driver: FermionDriver) -> int:
     return 0 if (artin_ok and fib_ok) else 1
 
 def cmd_ecc(driver: FermionDriver) -> int:
+    from runtime.decoders.mwpm import MWPMDecoder
+
     print(BANNER)
     print("[*] Running Distance-3 Rotated Surface Code Syndrome Extraction & MWPM Decoding...")
     syndromes = driver.run_surface_code_cycle()

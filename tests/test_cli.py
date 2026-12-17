@@ -31,6 +31,22 @@ class TestDemoStatus(unittest.TestCase):
             self.assertIn("All Subsystems Verified Successfully", out.getvalue())
 
 
+class TestCliHelp(unittest.TestCase):
+    def test_help_is_available_before_installing_solver_dependencies(self):
+        import subprocess
+        import sys
+
+        result = subprocess.run(
+            [sys.executable, "-E", "-S", "-m", "runtime.cli", "--help"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("usage: fermion", result.stdout)
+        self.assertIn("ecc", result.stdout)
+
+
 class TestQpeArguments(unittest.TestCase):
     def test_nonpositive_precision_fails_before_loading_the_simulator(self):
         import subprocess
