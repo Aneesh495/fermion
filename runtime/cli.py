@@ -130,6 +130,14 @@ def positive_int(value: str) -> int:
         raise argparse.ArgumentTypeError("must be a positive integer")
     return number
 
+def qpe_precision(value: str) -> int:
+    bits = positive_int(value)
+    # Q# Int is signed 64-bit; iterative QPE uses powers through 1 << bits.
+    if bits > 62:
+        raise argparse.ArgumentTypeError("must not exceed 62 bits")
+    return bits
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="fermion",
@@ -139,7 +147,7 @@ def main():
 
     subparsers.add_parser("diagnostics", help="Run master diagnostics suite across all modules")
     qpe_p = subparsers.add_parser("qpe", help="Run molecular Quantum Phase Estimation")
-    qpe_p.add_argument("--bits", type=positive_int, default=6, help="Phase estimation precision bits")
+    qpe_p.add_argument("--bits", type=qpe_precision, default=6, help="Phase estimation precision bits (1 to 62)")
 
     chsh_p = subparsers.add_parser("chsh", help="Run Bell-CHSH non-locality test")
     chsh_p.add_argument("--shots", type=positive_int, default=500, help="Shots per measurement setting")
