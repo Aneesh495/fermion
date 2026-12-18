@@ -158,7 +158,12 @@ def main():
 
     args = parser.parse_args()
 
-    from runtime.driver import FermionDriver
+    try:
+        from runtime.driver import FermionDriver
+    except ModuleNotFoundError as error:
+        if error.name != "qdk":
+            raise
+        parser.error("QDK is not installed. Run: python -m pip install qdk scipy networkx")
 
     driver = FermionDriver()
 

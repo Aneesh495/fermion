@@ -47,6 +47,21 @@ class TestCliHelp(unittest.TestCase):
         self.assertIn("ecc", result.stdout)
 
 
+class TestMissingQdk(unittest.TestCase):
+    def test_diagnostics_without_qdk_explains_the_install(self):
+        import subprocess
+        import sys
+
+        run = subprocess.run(
+            [sys.executable, "-E", "-S", "-m", "runtime.cli", "diagnostics"],
+            capture_output=True, text=True, timeout=15,
+        )
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertIn("QDK is not installed", run.stderr)
+        self.assertIn("python -m pip install qdk scipy networkx", run.stderr)
+        self.assertNotIn("Traceback", run.stderr)
+
+
 class TestQpeArguments(unittest.TestCase):
     def test_precision_that_overflows_qsharp_integer_shifts_is_rejected_by_cli(self):
         import subprocess

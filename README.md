@@ -141,7 +141,7 @@ All microbenchmarks evaluated on Apple Silicon (arm64) using modern QDK 1.3:
 ### 1. Requirements
 
 - Python 3.10+
-- Modern QDK: `pip install qsharp scipy networkx`
+- Modern QDK: `python -m pip install qdk scipy networkx`
 - `.NET 9.0 SDK` (optional, for standalone Q# compilation)
 
 ### 2. Verify Repository
