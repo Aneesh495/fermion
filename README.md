@@ -214,4 +214,4 @@ python3 -m runtime.cli ecc
 
 ## License
 
-MIT License. Copyright (c) 2026 Aneesh Krishna.
+[MIT License](LICENSE). Copyright (c) 2026 Aneesh Krishna.
