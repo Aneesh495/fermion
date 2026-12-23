@@ -1,6 +1,7 @@
 import numpy as np
 import scipy.linalg as la
 from typing import List, Tuple
+from numbers import Integral
 
 # Single-qubit Pauli matrices
 I_MAT = np.eye(2, dtype=complex)
@@ -28,9 +29,19 @@ class ExactDiagonalizationSolver:
 
     def build_pauli_matrix(self, ops: List[str], qubits: List[int]) -> np.ndarray:
         """Kronecker product of Pauli operators over n qubits."""
+        if len(ops) != len(qubits):
+            raise ValueError("each Pauli operator must have one qubit index")
         full_ops = [I_MAT] * self.num_qubits
+        seen = set()
         for op_name, q in zip(ops, qubits):
-            full_ops[q] = PAULI_DICT.get(op_name, I_MAT)
+            if not isinstance(op_name, str) or op_name not in PAULI_DICT:
+                raise ValueError(f"unknown Pauli operator: {op_name!r}")
+            if isinstance(q, bool) or not isinstance(q, Integral) or not 0 <= q < self.num_qubits:
+                raise ValueError(f"invalid Pauli qubit index: {q!r}")
+            if q in seen:
+                raise ValueError(f"duplicate Pauli qubit index: {q!r}")
+            seen.add(q)
+            full_ops[q] = PAULI_DICT[op_name]
 
         mat = full_ops[0]
         for idx in range(1, self.num_qubits):
