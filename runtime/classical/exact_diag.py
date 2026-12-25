@@ -25,8 +25,10 @@ class ExactDiagonalizationSolver:
     """
 
     def __init__(self, num_qubits: int):
-        self.num_qubits = num_qubits
-        self.dim = 1 << num_qubits
+        if isinstance(num_qubits, (bool, np.bool_)) or not isinstance(num_qubits, Integral) or num_qubits < 0:
+            raise ValueError("num_qubits must be a nonnegative integer")
+        self.num_qubits = int(num_qubits)
+        self.dim = 1 << self.num_qubits
 
     def build_pauli_matrix(self, ops: List[str], qubits: List[int]) -> np.ndarray:
         """Kronecker product of Pauli operators over n qubits."""
@@ -44,6 +46,8 @@ class ExactDiagonalizationSolver:
             seen.add(q)
             full_ops[q] = PAULI_DICT[op_name]
 
+        if self.num_qubits == 0:
+            return np.eye(1, dtype=complex)
         mat = full_ops[0]
         for idx in range(1, self.num_qubits):
             mat = np.kron(mat, full_ops[idx])
