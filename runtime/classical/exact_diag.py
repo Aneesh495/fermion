@@ -1,7 +1,8 @@
 import numpy as np
 import scipy.linalg as la
 from typing import List, Tuple
-from numbers import Integral
+from numbers import Integral, Real
+import math
 
 # Single-qubit Pauli matrices
 I_MAT = np.eye(2, dtype=complex)
@@ -52,16 +53,35 @@ class ExactDiagonalizationSolver:
         """Assembles total Hamiltonian matrix from Pauli term tuples: (coeff, ops, qubits)."""
         h_mat = np.zeros((self.dim, self.dim), dtype=complex)
         for coeff, ops, qubits in terms:
+            try:
+                valid = isinstance(coeff, Real) and not isinstance(coeff, (bool, np.bool_)) and math.isfinite(coeff)
+            except (OverflowError, TypeError):
+                valid = False
+            if not valid:
+                raise ValueError("Hamiltonian coefficients must be finite real numbers")
             term_mat = self.build_pauli_matrix(ops, qubits)
             h_mat += coeff * term_mat
+        if not np.isfinite(h_mat).all():
+            raise ValueError("Hamiltonian matrix is not finite")
         return h_mat
+
+    def _validated_matrix(self, h_mat: np.ndarray) -> np.ndarray:
+        matrix = np.asarray(h_mat)
+        if matrix.shape != (self.dim, self.dim) or matrix.dtype.kind not in "iufc":
+            raise ValueError("Hamiltonian matrix must match the solver's Hilbert space")
+        if not np.isfinite(matrix).all():
+            raise ValueError("Hamiltonian matrix must be finite")
+        # Hermitian solvers otherwise silently read only one triangle.
+        if not np.allclose(matrix, matrix.conj().T, rtol=1e-12, atol=1e-12):
+            raise ValueError("Hamiltonian matrix must be Hermitian")
+        return matrix
 
     def solve_ground_state(self, h_mat: np.ndarray) -> Tuple[float, np.ndarray]:
         """Diagonalizes the Hamiltonian and returns the ground state energy and state vector."""
-        eigenvalues, eigenvectors = la.eigh(h_mat)
+        eigenvalues, eigenvectors = la.eigh(self._validated_matrix(h_mat))
         return float(eigenvalues[0]), eigenvectors[:, 0]
 
     def solve_full_spectrum(self, h_mat: np.ndarray) -> np.ndarray:
         """Returns all sorted eigenvalues."""
-        eigenvalues = la.eigvalsh(h_mat)
+        eigenvalues = la.eigvalsh(self._validated_matrix(h_mat))
         return np.sort(eigenvalues)
