@@ -48,6 +48,19 @@ class TestExactPauliInput(unittest.TestCase):
             with self.subTest(coefficient=coefficient), self.assertRaises(ValueError):
                 solver.build_hamiltonian_matrix([(coefficient, ["PauliZ"], [0])])
 
+    def test_zero_qubit_scalar_identity_and_invalid_dimensions(self):
+        solver = ExactDiagonalizationSolver(0)
+        np.testing.assert_array_equal(solver.build_pauli_matrix([], []), np.eye(1))
+        h = solver.build_hamiltonian_matrix([(2.5, [], []), (-1., [], [])])
+        np.testing.assert_array_equal(h, [[1.5]])
+        energy, state = solver.solve_ground_state(h)
+        self.assertEqual(energy, 1.5)
+        self.assertEqual(abs(state[0]), 1.)
+        for n in (-1, True, 2.5, "2", np.bool_(True)):
+            with self.subTest(n=n), self.assertRaises(ValueError):
+                ExactDiagonalizationSolver(n)
+        self.assertEqual(ExactDiagonalizationSolver(np.int64(2)).dim, 4)
+
 
 if __name__ == "__main__":
     unittest.main()
