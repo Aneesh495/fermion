@@ -77,7 +77,7 @@ class ExactDiagonalizationSolver:
         if not np.isfinite(matrix).all():
             raise ValueError("Hamiltonian matrix must be finite")
         # Hermitian solvers otherwise silently read only one triangle.
-        if not np.allclose(matrix, matrix.conj().T, rtol=1e-12, atol=1e-12):
+        if not np.allclose(matrix, matrix.conj().T, rtol=1e-12, atol=0.):
             raise ValueError("Hamiltonian matrix must be Hermitian")
         return matrix
 
