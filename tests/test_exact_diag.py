@@ -18,6 +18,23 @@ class TestExactPauliInput(unittest.TestCase):
         with self.assertRaises(ValueError):
             solver.build_hamiltonian_matrix([(1.0, ["PauliTypo"], [0])])
 
+    def test_single_qubit_results_do_not_mutate_shared_paulis(self):
+        solver = ExactDiagonalizationSolver(1)
+        for ops, qubits, expected in (
+            ([], [], np.eye(2)),
+            (["PauliX"], [0], np.array([[0, 1], [1, 0]])),
+            (["PauliZ"], [0], np.diag([1, -1])),
+        ):
+            result = solver.build_pauli_matrix(ops, qubits)
+            saved = result.copy()
+            try:
+                result[0, 0] = 99
+                np.testing.assert_array_equal(solver.build_pauli_matrix(ops, qubits), expected)
+            finally:
+                result[:] = saved
+        np.testing.assert_array_equal(solver.solve_full_spectrum(
+            solver.build_hamiltonian_matrix([(1., ["PauliZ"], [0])])), [-1, 1])
+
     def test_identity_and_site_order(self):
         solver = ExactDiagonalizationSolver(2)
         x = np.array([[0, 1], [1, 0]])
