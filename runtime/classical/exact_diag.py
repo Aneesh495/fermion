@@ -48,7 +48,8 @@ class ExactDiagonalizationSolver:
 
         if self.num_qubits == 0:
             return np.eye(1, dtype=complex)
-        mat = full_ops[0]
+        # A one-qubit result must not expose the module's shared Pauli table.
+        mat = full_ops[0].copy()
         for idx in range(1, self.num_qubits):
             mat = np.kron(mat, full_ops[idx])
         return mat
