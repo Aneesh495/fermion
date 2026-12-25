@@ -59,6 +59,16 @@ class TestExactPauliInput(unittest.TestCase):
         complex_h = np.kron(np.array([[0, -1j], [1j, 0]]), np.eye(2))
         np.testing.assert_allclose(solver.solve_full_spectrum(complex_h), [-1, -1, 1, 1])
 
+    def test_hermiticity_is_independent_of_hamiltonian_scale(self):
+        solver = ExactDiagonalizationSolver(1)
+        for scale in (1., 1e-15, 1e-150):
+            bad = scale * np.array([[0., 1.], [0., 0.]])
+            for operation in (solver.solve_ground_state, solver.solve_full_spectrum):
+                with self.subTest(scale=scale, operation=operation), self.assertRaises(ValueError):
+                    operation(bad)
+            good = scale * np.array([[0., 1.], [1., 0.]])
+            np.testing.assert_allclose(solver.solve_full_spectrum(good) / scale, [-1, 1])
+
     def test_rejects_nonfinite_or_complex_hamiltonian_coefficients(self):
         solver = ExactDiagonalizationSolver(1)
         for coefficient in (float("nan"), float("inf"), 1j, True):
