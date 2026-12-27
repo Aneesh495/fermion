@@ -110,4 +110,26 @@ namespace Fermion.NativeScalar {
         return values + [IntAsDouble(Length(MultiplyChebyshev([], [1.0]))),
                          IntAsDouble(Length(MultiplyChebyshev([1.0], [])))];
     }
+    function DifferentialCoefficientTable() : Double[] {
+        mutable values = [0.0, size = 0];
+        for degree in 0..32 {
+            for pattern in 0..3 {
+                mutable coeffs = [0.0, size = degree + 1];
+                for j in 0..degree {
+                    set coeffs w/= j <- IntAsDouble((j * (pattern + 1) + pattern) % 7 - 3);
+                }
+                let derivative = DifferentiateChebyshev(coeffs);
+                let second = DifferentiateChebyshev(derivative);
+                let roundtrip = DifferentiateChebyshev(IntegrateChebyshev(coeffs));
+                for k in -8..8 {
+                    let x = IntAsDouble(k) / 8.0;
+                    set values += [EvaluateChebyshev(derivative, x),
+                                   EvaluateChebyshev(second, x),
+                                   EvaluateChebyshev(roundtrip, x)];
+                }
+                set values += [IntAsDouble(Length(derivative)), IntAsDouble(Length(second))];
+            }
+        }
+        return values + [IntAsDouble(Length(DifferentiateChebyshev([])))];
+    }
 }

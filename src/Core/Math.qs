@@ -152,6 +152,22 @@ namespace Fermion.Core {
         return result;
     }
 
+    // Derivative coefficients in the same half-weighted constant
+    // convention. A descending two-step recurrence is linear in degree.
+    // A constant (or empty series) has the empty derivative.
+    function DifferentiateChebyshev(coeffs : Double[]) : Double[] {
+        let n = Length(coeffs);
+        if (n <= 1) {
+            return [];
+        }
+        mutable result = [0.0, size = n - 1];
+        for k in n - 2..-1..0 {
+            let carry = k + 2 < n - 1 ? result[k + 2] | 0.0;
+            set result w/= k <- carry + 2.0 * IntAsDouble(k + 1) * coeffs[k + 1];
+        }
+        return result;
+    }
+
     // Multiply two finite series directly in the Chebyshev basis using
     // T_i T_j = (T_(i+j) + T_|i-j|)/2. The stored constant coefficient
     // is twice the ordinary T_0 coefficient.
