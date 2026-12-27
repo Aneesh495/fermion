@@ -85,6 +85,35 @@ def main():
         assert len(higher) == len(expected_higher) == 8977
         for got, want in zip(higher, expected_higher, strict=True):
             assert math.isfinite(got) and math.isclose(got, want, rel_tol=2e-12, abs_tol=2e-10), (got, want)
+        actual_product = qsharp.eval("Fermion.NativeScalar.ProductPolynomialTable()")
+        expected_product = []
+
+        def monomials(coeffs):
+            result = [Fraction(coeffs[0], 2)] + [Fraction(0)] * (len(coeffs)-1)
+            for j in range(1, len(coeffs)):
+                for i, c in enumerate(basis[j]):
+                    result[i] += coeffs[j] * c
+            return result
+
+        for n in range(9):
+            for m in range(9):
+                for pattern in range(3):
+                    left = monomials([(i + pattern) % 5 - 2 for i in range(n+1)])
+                    right = monomials([(2*j + pattern + 1) % 7 - 3 for j in range(m+1)])
+                    power_product = [Fraction(0)] * (n + m + 1)
+                    for i, a in enumerate(left):
+                        for j, b in enumerate(right):
+                            power_product[i+j] += a*b
+                    for k in range(-4, 5):
+                        x = Fraction(k, 4)
+                        value = sum(c*x**i for i, c in enumerate(power_product))
+                        deriv = sum(i*c*x**(i-1) for i, c in enumerate(power_product) if i)
+                        expected_product.extend(map(float, (value, deriv, value)))
+                    expected_product.append(float(n+m+1))
+        expected_product.extend((0., 0.))
+        assert len(actual_product) == len(expected_product) == 6806
+        assert actual_product == expected_product, "product value, derivative or shape differs"
+        print("NATIVE Q# PRODUCT: 2187 dyadic product samples, commutativity and 243 shapes passed")
         print("NATIVE Q# HIGHER POLYNOMIAL: 2244 degree-0..32 samples, 8976 values and empty passed")
         print("NATIVE Q# POLYNOMIAL: 5625 value/derivative cases and empty/constant passed")
         print("NATIVE Q# SCALAR: 625 complex pairs, 6250 independent values, 6 modulus boundaries passed")
