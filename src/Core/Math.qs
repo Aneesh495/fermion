@@ -65,7 +65,17 @@ namespace Fermion.Core {
     }
 
     function ComplexModulus(c : ComplexNum) : Double {
-        return Sqrt(ComplexNormSq(c));
+        // Scale before forming squares: the modulus can be representable
+        // even when the squared modulus underflows or overflows.
+        let ar = AbsD(c.Real);
+        let ai = AbsD(c.Imag);
+        let scale = ar >= ai ? ar | ai;
+        if (scale == 0.0) {
+            return 0.0;
+        }
+        let x = ar / scale;
+        let y = ai / scale;
+        return scale * Sqrt(x * x + y * y);
     }
 
     function ComplexPhase(c : ComplexNum) : Double {
