@@ -130,6 +130,28 @@ namespace Fermion.Core {
         return (coeffs[0] * 0.5 + x * b1 - b2, b1 + x * d1 - d2);
     }
 
+    // Coefficients of the antiderivative anchored at zero, using the
+    // half-weighted constant convention of EvaluateChebyshev.
+    // T_0 integrates to T_1; T_1 integrates to T_2/4 plus a constant;
+    // for k >= 2, integral(T_k) = T_(k+1)/(2(k+1)) - T_(k-1)/(2(k-1)).
+    function IntegrateChebyshev(coeffs : Double[]) : Double[] {
+        let n = Length(coeffs);
+        if (n == 0) {
+            return [];
+        }
+        mutable result = [0.0, size = n + 1];
+        set result w/= 1 <- coeffs[0] * 0.5;
+        if (n > 1) {
+            set result w/= 2 <- coeffs[1] * 0.25;
+        }
+        for k in 2..n - 1 {
+            set result w/= k + 1 <- result[k + 1] + coeffs[k] / (2.0 * IntAsDouble(k + 1));
+            set result w/= k - 1 <- result[k - 1] - coeffs[k] / (2.0 * IntAsDouble(k - 1));
+        }
+        set result w/= 0 <- -2.0 * EvaluateChebyshev(result, 0.0);
+        return result;
+    }
+
     // Direct computation of Chebyshev polynomial T_k(x)
     function ChebyshevT(k : Int, x : Double) : Double {
         if (k == 0) {
