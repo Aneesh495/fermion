@@ -47,3 +47,9 @@ byte-identical regeneration, rejects deliberately changed or missing
 members, and runs native acceptance from that relocated source. Its
 manifest checks content consistency, not publisher identity. The kit
 contains source, not the compiler wheel; install that dependency first.
+
+The native coefficient product uses the Chebyshev product identity instead
+of converting to a potentially ill-conditioned monomial basis. A separate
+exact rational convolution oracle checks both operand orders, value,
+derivative and coefficient length at 2,187 dyadic points for 243 polynomial
+pairs (degrees 0-8), plus both empty-operand cases.

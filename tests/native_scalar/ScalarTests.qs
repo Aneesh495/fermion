@@ -83,4 +83,31 @@ namespace Fermion.NativeScalar {
         let empty = IntegrateChebyshev([]);
         return values + [IntAsDouble(Length(empty))];
     }
+    function ProductPolynomialTable() : Double[] {
+        mutable values = [0.0, size = 0];
+        for n in 0..8 {
+            for m in 0..8 {
+                for pattern in 0..2 {
+                    mutable left = [0.0, size = n + 1];
+                    mutable right = [0.0, size = m + 1];
+                    for i in 0..n {
+                        set left w/= i <- IntAsDouble((i + pattern) % 5 - 2);
+                    }
+                    for j in 0..m {
+                        set right w/= j <- IntAsDouble((2 * j + pattern + 1) % 7 - 3);
+                    }
+                    let product = MultiplyChebyshev(left, right);
+                    let reverse = MultiplyChebyshev(right, left);
+                    for k in -4..4 {
+                        let x = IntAsDouble(k) / 4.0;
+                        let (value, derivative) = EvaluateChebyshevWithDerivative(product, x);
+                        set values += [value, derivative, EvaluateChebyshev(reverse, x)];
+                    }
+                    set values += [IntAsDouble(Length(product))];
+                }
+            }
+        }
+        return values + [IntAsDouble(Length(MultiplyChebyshev([], [1.0]))),
+                         IntAsDouble(Length(MultiplyChebyshev([1.0], [])))];
+    }
 }

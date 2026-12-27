@@ -152,6 +152,31 @@ namespace Fermion.Core {
         return result;
     }
 
+    // Multiply two finite series directly in the Chebyshev basis using
+    // T_i T_j = (T_(i+j) + T_|i-j|)/2. The stored constant coefficient
+    // is twice the ordinary T_0 coefficient.
+    function MultiplyChebyshev(left : Double[], right : Double[]) : Double[] {
+        let n = Length(left);
+        let m = Length(right);
+        if (n == 0 or m == 0) {
+            return [];
+        }
+        mutable result = [0.0, size = n + m - 1];
+        for i in 0..n - 1 {
+            let a = i == 0 ? left[i] * 0.5 | left[i];
+            for j in 0..m - 1 {
+                let b = j == 0 ? right[j] * 0.5 | right[j];
+                let term = a * b * 0.5;
+                let sumIndex = i + j;
+                let diffIndex = i >= j ? i - j | j - i;
+                set result w/= sumIndex <- result[sumIndex] + term;
+                set result w/= diffIndex <- result[diffIndex] + term;
+            }
+        }
+        set result w/= 0 <- 2.0 * result[0];
+        return result;
+    }
+
     // Direct computation of Chebyshev polynomial T_k(x)
     function ChebyshevT(k : Int, x : Double) : Double {
         if (k == 0) {
