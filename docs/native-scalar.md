@@ -53,3 +53,8 @@ of converting to a potentially ill-conditioned monomial basis. A separate
 exact rational convolution oracle checks both operand orders, value,
 derivative and coefficient length at 2,187 dyadic points for 243 polynomial
 pairs (degrees 0-8), plus both empty-operand cases.
+
+Differentiation can also return a native coefficient series in linear time.
+The exact monomial oracle verifies first and second derivatives, empty
+and constant shapes, and differentiation of the anchored integral over
+2,244 samples through degree 32. All are replayed from the relocated kit.

@@ -113,6 +113,24 @@ def main():
         expected_product.extend((0., 0.))
         assert len(actual_product) == len(expected_product) == 6806
         assert actual_product == expected_product, "product value, derivative or shape differs"
+        differential = qsharp.eval("Fermion.NativeScalar.DifferentialCoefficientTable()")
+        expected_differential = []
+        for degree in range(33):
+            for pattern in range(4):
+                power = monomials([(j*(pattern+1)+pattern) % 7 - 3
+                                   for j in range(degree+1)])
+                for k in range(-8, 9):
+                    x = Fraction(k, 8)
+                    value = sum(c*x**i for i, c in enumerate(power))
+                    first = sum(i*c*x**(i-1) for i,c in enumerate(power) if i)
+                    second = sum(i*(i-1)*c*x**(i-2) for i,c in enumerate(power) if i >= 2)
+                    expected_differential.extend(map(float, (first, second, value)))
+                expected_differential.extend((float(degree), float(max(0, degree-1))))
+        expected_differential.append(0.)
+        assert len(differential) == len(expected_differential) == 6997
+        for got, want in zip(differential, expected_differential, strict=True):
+            assert math.isfinite(got) and math.isclose(got, want, rel_tol=2e-12, abs_tol=2e-10), (got, want)
+        print("NATIVE Q# DIFFERENTIAL COEFFICIENTS: 2244 dyadic samples, first and second derivatives and primitive roundtrip passed")
         print("NATIVE Q# PRODUCT: 2187 dyadic product samples, commutativity and 243 shapes passed")
         print("NATIVE Q# HIGHER POLYNOMIAL: 2244 degree-0..32 samples, 8976 values and empty passed")
         print("NATIVE Q# POLYNOMIAL: 5625 value/derivative cases and empty/constant passed")
