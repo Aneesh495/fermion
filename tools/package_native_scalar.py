@@ -16,7 +16,9 @@ FILES = (
     "src/Core/Math.qs",
     "tests/native_scalar/ScalarTests.qs",
     "tools/package_native_scalar.py",
+    "tools/native_scalar.py",
     "tools/verify_qsharp_scalar.py",
+    "tools/test_native_scalar_cli.py",
 )
 MANIFEST = "native-scalar-manifest.json"
 
@@ -103,6 +105,8 @@ def test(root, archive_only):
               flush=True)
         if not archive_only:
             subprocess.run([sys.executable, str(relocated / "tools/verify_qsharp_scalar.py")],
+                           cwd=relocated, check=True)
+            subprocess.run([sys.executable, str(relocated / "tools/test_native_scalar_cli.py")],
                            cwd=relocated, check=True)
             print("SCALAR KIT: exact relocated native replay passed", flush=True)
 
