@@ -1,6 +1,7 @@
 """Compile and execute the exact native scalar math module in isolation."""
 from importlib.metadata import version
 from itertools import product
+from fractions import Fraction
 import math
 from pathlib import Path
 import shutil
@@ -54,6 +55,37 @@ def main():
         expected_poly.extend((0., 0., 3., 0.))
         assert len(poly) == len(expected_poly) == 16879
         assert poly == expected_poly, "polynomial value or derivative differs"
+        higher = qsharp.eval("Fermion.NativeScalar.HigherPolynomialTable()")
+        expected_higher = []
+        # Exact rational monomial coefficients from the forward recurrence.
+        # Evaluate and integrate these in the power basis independently.
+        basis = [[1], [0, 1]]
+        for degree in range(2, 33):
+            prev = basis[-1]
+            older = basis[-2]
+            row = [0] + [2 * c for c in prev]
+            for i, c in enumerate(older):
+                row[i] -= c
+            basis.append(row)
+        for degree in range(33):
+            for pattern in range(4):
+                coefficients = [(j * (pattern + 1) + pattern) % 7 - 3
+                                for j in range(degree + 1)]
+                power = [Fraction(coefficients[0], 2)] + [Fraction(0)] * degree
+                for j in range(1, degree + 1):
+                    for i, term in enumerate(basis[j]):
+                        power[i] += coefficients[j] * term
+                for k in range(-8, 9):
+                    x = Fraction(k, 8)
+                    value = sum(c * x**i for i, c in enumerate(power))
+                    derivative = sum(i * c * x**(i-1) for i, c in enumerate(power) if i)
+                    primitive = sum(c * x**(i+1) / (i+1) for i, c in enumerate(power))
+                    expected_higher.extend(map(float, (value, derivative, primitive, value)))
+        expected_higher.append(0.)
+        assert len(higher) == len(expected_higher) == 8977
+        for got, want in zip(higher, expected_higher, strict=True):
+            assert math.isfinite(got) and math.isclose(got, want, rel_tol=2e-12, abs_tol=2e-10), (got, want)
+        print("NATIVE Q# HIGHER POLYNOMIAL: 2244 degree-0..32 samples, 8976 values and empty passed")
         print("NATIVE Q# POLYNOMIAL: 5625 value/derivative cases and empty/constant passed")
         print("NATIVE Q# SCALAR: 625 complex pairs, 6250 independent values, 6 modulus boundaries passed")
 

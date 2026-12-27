@@ -61,4 +61,26 @@ namespace Fermion.NativeScalar {
         let (constantValue, constantDerivative) = EvaluateChebyshevWithDerivative([6.0], -1.0);
         return values + [emptyValue, emptyDerivative, constantValue, constantDerivative];
     }
+    // Each degree has four reproducible coefficient patterns, so the
+    // independent oracle can reconstruct them without trusting the host.
+    function HigherPolynomialTable() : Double[] {
+        mutable values = [0.0, size = 0];
+        for degree in 0..32 {
+            for pattern in 0..3 {
+                mutable coeffs = [0.0, size = degree + 1];
+                for j in 0..degree {
+                    set coeffs w/= j <- IntAsDouble((j * (pattern + 1) + pattern) % 7 - 3);
+                }
+                let integral = IntegrateChebyshev(coeffs);
+                for k in -8..8 {
+                    let x = IntAsDouble(k) / 8.0;
+                    let (value, derivative) = EvaluateChebyshevWithDerivative(coeffs, x);
+                    let (primitive, back) = EvaluateChebyshevWithDerivative(integral, x);
+                    set values += [value, derivative, primitive, back];
+                }
+            }
+        }
+        let empty = IntegrateChebyshev([]);
+        return values + [IntAsDouble(Length(empty))];
+    }
 }
