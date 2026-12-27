@@ -58,3 +58,18 @@ Differentiation can also return a native coefficient series in linear time.
 The exact monomial oracle verifies first and second derivatives, empty
 and constant shapes, and differentiation of the anchored integral over
 2,244 samples through degree 32. All are replayed from the relocated kit.
+
+### User-facing scalar CLI
+
+```sh
+python tools/native_scalar.py evaluate '[2,3,4]' --x 0.5
+python tools/native_scalar.py differentiate '[2,3,4]'
+python tools/native_scalar.py integrate '[2,3,4]'
+python tools/native_scalar.py multiply '[2,4]' --other '[6]'
+```
+
+The CLI returns JSON and invokes the native functions directly. Inputs are
+bounded to 33 finite coefficients per operand of magnitude at most one
+million, with evaluation points in [-1,1]. This is a standalone abstract
+mathematical tool, not a general Q# code execution interface. Five independent
+native command flows and five input checks are run from the relocated kit.
