@@ -106,6 +106,30 @@ namespace Fermion.Core {
         return coeffs[0] * 0.5 + x * b_curr - b_next;
     }
 
+    // Value and first derivative of a finite Chebyshev series with
+    // the same half-weighted constant term as EvaluateChebyshev.
+    // Differentiate the Clenshaw recurrence, rather than subtracting
+    // nearby floating-point evaluations.
+    function EvaluateChebyshevWithDerivative(coeffs : Double[], x : Double) : (Double, Double) {
+        let n = Length(coeffs);
+        if (n == 0) {
+            return (0.0, 0.0);
+        }
+        mutable b1 = 0.0;
+        mutable b2 = 0.0;
+        mutable d1 = 0.0;
+        mutable d2 = 0.0;
+        for k in n - 1..-1..1 {
+            let b0 = 2.0 * x * b1 - b2 + coeffs[k];
+            let d0 = 2.0 * b1 + 2.0 * x * d1 - d2;
+            set b2 = b1;
+            set b1 = b0;
+            set d2 = d1;
+            set d1 = d0;
+        }
+        return (coeffs[0] * 0.5 + x * b1 - b2, b1 + x * d1 - d2);
+    }
+
     // Direct computation of Chebyshev polynomial T_k(x)
     function ChebyshevT(k : Int, x : Double) : Double {
         if (k == 0) {

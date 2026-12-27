@@ -18,3 +18,7 @@ No qubits or physical models are used. This targeted compiler gate does
 not certify the other Q# modules or the full project, and is separate
 from the existing Python CLI tests. The modulus uses scaled residuals
 instead of forming an unrepresentable squared modulus first.
+
+The native polynomial value/derivative function differentiates the finite
+Clenshaw recurrence and is tested at 5,625 exact quarter-grid sample points
+against an independent cubic power-basis oracle, plus empty and constant cases.

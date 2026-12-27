@@ -41,6 +41,20 @@ def main():
             assert math.isfinite(got) and math.isclose(got, math.hypot(a, b), rel_tol=1e-14), (
                 got, a, b
             )
+        poly = qsharp.eval("Fermion.NativeScalar.PolynomialTable()")
+        expected_poly = []
+        # Independent power-basis expansion T0=1, T1=x, T2=2x²-1,
+        # T3=4x³-3x (all sample points are exact binary rationals).
+        for a, b, c, d in product(range(-2, 3), repeat=4):
+            for k in range(-4, 5):
+                x = k / 4
+                value = a / 2 + b*x + c*(2*x*x-1) + d*(4*x*x*x-3*x)
+                derivative = b + 4*c*x + d*(12*x*x-3)
+                expected_poly.extend((value, derivative, value))
+        expected_poly.extend((0., 0., 3., 0.))
+        assert len(poly) == len(expected_poly) == 16879
+        assert poly == expected_poly, "polynomial value or derivative differs"
+        print("NATIVE Q# POLYNOMIAL: 5625 value/derivative cases and empty/constant passed")
         print("NATIVE Q# SCALAR: 625 complex pairs, 6250 independent values, 6 modulus boundaries passed")
 
 

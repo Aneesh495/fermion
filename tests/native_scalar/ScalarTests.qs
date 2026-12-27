@@ -39,4 +39,26 @@ namespace Fermion.NativeScalar {
             ComplexModulus(ComplexNum(0.0, -1.0e-300))
         ];
     }
+    // Finite polynomial samples, including endpoints and empty series.
+    function PolynomialTable() : Double[] {
+        mutable values = [0.0, size = 0];
+        for a in -2..2 {
+            for b in -2..2 {
+                for c in -2..2 {
+                    for d in -2..2 {
+                        let coeffs = [IntAsDouble(a), IntAsDouble(b),
+                                      IntAsDouble(c), IntAsDouble(d)];
+                        for k in -4..4 {
+                            let x = IntAsDouble(k) / 4.0;
+                            let (value, derivative) = EvaluateChebyshevWithDerivative(coeffs, x);
+                            set values += [value, derivative, EvaluateChebyshev(coeffs, x)];
+                        }
+                    }
+                }
+            }
+        }
+        let (emptyValue, emptyDerivative) = EvaluateChebyshevWithDerivative([], 0.5);
+        let (constantValue, constantDerivative) = EvaluateChebyshevWithDerivative([6.0], -1.0);
+        return values + [emptyValue, emptyDerivative, constantValue, constantDerivative];
+    }
 }
