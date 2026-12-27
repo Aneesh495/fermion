@@ -28,3 +28,22 @@ not numerical quadrature. A second independent oracle converts degrees
 0 through 32 to exact rational monomials and checks value, derivative,
 primitive and derivative-of-primitive on 2,244 dyadic samples. The scope
 is finite coefficients, finite x in [-1,1], and representable results.
+
+## Standalone source kit
+
+Build the deterministic ZIP and replay the exact native tests after
+relocation (Python 3.12, pinned runtime installed):
+
+```sh
+python -m pip install -r requirements-native-scalar.txt
+python tools/package_native_scalar.py build fermion-native-scalar.zip
+python tools/package_native_scalar.py test
+```
+
+The kit includes the exact tracked module, observations, independent
+oracle, runtime pin, packaging script, documentation and license. The
+test builds twice, reconstructs the kit in a separate directory, requires
+byte-identical regeneration, rejects deliberately changed or missing
+members, and runs native acceptance from that relocated source. Its
+manifest checks content consistency, not publisher identity. The kit
+contains source, not the compiler wheel; install that dependency first.
