@@ -178,15 +178,29 @@ namespace Fermion.Core {
             return [];
         }
         mutable result = [0.0, size = n + m - 1];
+        // Cache nonzero right support in its original order. For finite
+        // coefficients zero products cannot change the accumulated values.
+        mutable rightSupport = [0, size = m];
+        mutable rightCount = 0;
+        for j in 0..m - 1 {
+            let b = j == 0 ? right[j] * 0.5 | right[j];
+            if b != 0.0 {
+                set rightSupport w/= rightCount <- j;
+                set rightCount += 1;
+            }
+        }
         for i in 0..n - 1 {
             let a = i == 0 ? left[i] * 0.5 | left[i];
-            for j in 0..m - 1 {
-                let b = j == 0 ? right[j] * 0.5 | right[j];
-                let term = a * b * 0.5;
-                let sumIndex = i + j;
-                let diffIndex = i >= j ? i - j | j - i;
-                set result w/= sumIndex <- result[sumIndex] + term;
-                set result w/= diffIndex <- result[diffIndex] + term;
+            if a != 0.0 {
+                for slot in 0..rightCount - 1 {
+                    let j = rightSupport[slot];
+                    let b = j == 0 ? right[j] * 0.5 | right[j];
+                    let term = a * b * 0.5;
+                    let sumIndex = i + j;
+                    let diffIndex = i >= j ? i - j | j - i;
+                    set result w/= sumIndex <- result[sumIndex] + term;
+                    set result w/= diffIndex <- result[diffIndex] + term;
+                }
             }
         }
         set result w/= 0 <- 2.0 * result[0];

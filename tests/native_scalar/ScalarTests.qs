@@ -132,4 +132,26 @@ namespace Fermion.NativeScalar {
         }
         return values + [IntAsDouble(Length(DifferentiateChebyshev([])))];
     }
+    // Sparse support at the scalar CLI coefficient limit, including
+    // all-zero arrays, constant terms, trailing zeros and dense controls.
+    function SparseProductTable() : Double[] {
+        mutable values = [0.0, size = 0];
+        for n in 0..32 {
+            for pattern in 0..3 {
+                mutable left = [0.0, size = n + 1];
+                mutable right = [0.0, size = n + 1];
+                for j in 0..n {
+                    if (pattern == 3 or (pattern != 0 and j % (pattern + 3) == 0)) {
+                        set left w/= j <- IntAsDouble(j % 7 - 3);
+                    }
+                    if (pattern == 3 or j % (pattern + 4) == 0) {
+                        set right w/= j <- IntAsDouble(j % 5 - 2);
+                    }
+                }
+                let result = MultiplyChebyshev(left, right);
+                set values += result;
+            }
+        }
+        return values;
+    }
 }
