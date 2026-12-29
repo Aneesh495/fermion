@@ -113,6 +113,32 @@ def main():
         expected_product.extend((0., 0.))
         assert len(actual_product) == len(expected_product) == 6806
         assert actual_product == expected_product, "product value, derivative or shape differs"
+        sparse = qsharp.eval("Fermion.NativeScalar.SparseProductTable()")
+        sparse_expected = []
+        old_pairs = 0
+        support_pairs = 0
+        for n in range(33):
+            for pattern in range(4):
+                left = [Fraction(j % 7 - 3) if pattern == 3 or
+                        (pattern != 0 and j % (pattern + 3) == 0) else Fraction(0)
+                        for j in range(n + 1)]
+                right = [Fraction(j % 5 - 2) if pattern == 3 or
+                         j % (pattern + 4) == 0 else Fraction(0)
+                         for j in range(n + 1)]
+                left[0] /= 2
+                right[0] /= 2
+                coefficients = [Fraction(0)] * (2*n + 1)
+                for i, a in enumerate(left):
+                    for j, b in enumerate(right):
+                        coefficients[i+j] += a*b/2
+                        coefficients[abs(i-j)] += a*b/2
+                coefficients[0] *= 2
+                sparse_expected.extend(map(float, coefficients))
+                old_pairs += (n+1)**2
+                support_pairs += sum(bool(x) for x in left)*sum(bool(x) for x in right)
+        assert sparse == sparse_expected, "native sparse coefficient product differs"
+        print(f"NATIVE Q# SPARSE PRODUCT: 132 coefficient vectors; "
+              f"literal pairs {old_pairs}, support pairs {support_pairs}")
         differential = qsharp.eval("Fermion.NativeScalar.DifferentialCoefficientTable()")
         expected_differential = []
         for degree in range(33):
