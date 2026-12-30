@@ -1,0 +1,79 @@
+name: Fermion native Bell simulator Pages
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  native-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Capture original local Q# simulator
+        run: |
+          python3 -m pip install -r requirements-native-scalar.txt
+          mkdir build-demo
+          cp pages-bell/index.html pages-bell/style.css pages-bell/app.mjs build-demo/
+          python3 pages-bell/capture.py build-demo/capture.json
+      - name: Verify native sample viewer
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8888 --bind 127.0.0.1 --directory build-demo &
+          node pages-bell/check.mjs http://127.0.0.1:8888/ build-demo/capture.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build-demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-bell-capture
+          path: build-demo/capture.json
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: native-browser
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Deploy verified native simulation
+        id: deployment
+        uses: actions/deploy-pages@v4
+  production-browser:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-bell-capture
+          path: build-demo
+      - name: Verify deployed simulation evidence
+        run: |
+          for n in $(seq 1 25); do
+            curl -fsS https://aneesh495.github.io/fermion/capture.json -o /tmp/live.json && cmp -s build-demo/capture.json /tmp/live.json && break
+            sleep 5
+          done
+          cmp build-demo/capture.json /tmp/live.json
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps chromium
+          node pages-bell/check.mjs https://aneesh495.github.io/fermion/ build-demo/capture.json
