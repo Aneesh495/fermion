@@ -3,6 +3,7 @@ from importlib.metadata import version
 from itertools import product
 from fractions import Fraction
 import math
+import cmath
 from pathlib import Path
 import shutil
 import tempfile
@@ -160,6 +161,29 @@ def main():
         print("NATIVE Q# PRODUCT: 2187 dyadic product samples, commutativity and 243 shapes passed")
         print("NATIVE Q# HIGHER POLYNOMIAL: 2244 degree-0..32 samples, 8976 values and empty passed")
         print("NATIVE Q# POLYNOMIAL: 5625 value/derivative cases and empty/constant passed")
+        zyz = qsharp.eval("Fermion.NativeScalar.ZYZReconstructionTable()")
+        assert len(zyz) == 625 * 12
+        max_error = 0.0
+        for case in range(625):
+            row = zyz[12*case:12*(case+1)]
+            target = [complex(row[2*i], row[2*i+1]) for i in range(4)]
+            a, b, g, d = row[8:]
+            left = [[cmath.exp(-0.5j*b), 0], [0, cmath.exp(0.5j*b)]]
+            middle = [[math.cos(g/2), -math.sin(g/2)],
+                      [math.sin(g/2), math.cos(g/2)]]
+            right = [[cmath.exp(-0.5j*d), 0], [0, cmath.exp(0.5j*d)]]
+
+            def multiply(x, y):
+                return [[sum(x[i][k]*y[k][j] for k in range(2))
+                         for j in range(2)] for i in range(2)]
+
+            reconstructed = [cmath.exp(1j*a)*value
+                             for rr in multiply(multiply(left, middle), right)
+                             for value in rr]
+            error = max(abs(x-y) for x,y in zip(target, reconstructed, strict=True))
+            max_error = max(max_error, error)
+            assert error < 2e-12, ("ZYZ reconstruction", case, error, row)
+        print(f"NATIVE Q# ZYZ: 625 complete unitary reconstructions; max error {max_error:.3g}")
         print("NATIVE Q# SCALAR: 625 complex pairs, 6250 independent values, 6 modulus boundaries passed")
 
 

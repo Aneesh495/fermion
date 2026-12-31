@@ -1,5 +1,6 @@
 namespace Fermion.NativeScalar {
     open Std.Convert;
+    open Std.Math;
     open Fermion.Core;
 
     // Bounded abstract complex values only. Return primitive observations
@@ -154,4 +155,38 @@ namespace Fermion.NativeScalar {
         }
         return values;
     }
+    function PolarValue(radius : Double, angle : Double) : ComplexNum {
+        return ComplexNum(radius * Cos(angle), radius * Sin(angle));
+    }
+
+    // Full unitary entries and reconstructed angles. Include exact diagonal
+    // and anti-diagonal cases, plus general matrices with wrapped phases.
+    function ZYZReconstructionTable() : Double[] {
+        mutable values = [0.0, size = 0];
+        for a in -2..2 {
+            for b in -2..2 {
+                for d in -2..2 {
+                    for g in 0..4 {
+                        let alpha = IntAsDouble(a) * PI() / 3.0;
+                        let beta = IntAsDouble(b) * PI() / 3.0;
+                        let delta = IntAsDouble(d) * PI() / 3.0;
+                        let gamma = IntAsDouble(g) * PI() / 4.0;
+                        let c = g == 4 ? 0.0 | Cos(gamma / 2.0);
+                        let s = g == 0 ? 0.0 | (g == 4 ? 1.0 | Sin(gamma / 2.0));
+                        let u00 = PolarValue(c, alpha - (beta + delta) / 2.0);
+                        let u01 = PolarValue(-s, alpha - (beta - delta) / 2.0);
+                        let u10 = PolarValue(s, alpha + (beta - delta) / 2.0);
+                        let u11 = PolarValue(c, alpha + (beta + delta) / 2.0);
+                        let angles = DecomposeZYZ(u00, u01, u10, u11);
+                        set values += [u00.Real, u00.Imag, u01.Real, u01.Imag,
+                                       u10.Real, u10.Imag, u11.Real, u11.Imag,
+                                       angles.GlobalPhase, angles.Beta,
+                                       angles.Gamma, angles.Delta];
+                    }
+                }
+            }
+        }
+        return values;
+    }
+
 }
