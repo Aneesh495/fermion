@@ -292,19 +292,27 @@ namespace Fermion.Core {
     // Decomposes a general single-qubit unitary U into ZYZ Euler rotation angles
     // U = [[u00, u01], [u10, u11]]
     function DecomposeZYZ(u00 : ComplexNum, u01 : ComplexNum, u10 : ComplexNum, u11 : ComplexNum) : EulerAngles {
-        let absU00 = ComplexModulus(u00);
-        let gamma = 2.0 * ArcTan2(ComplexModulus(u10), absU00);
+        let c = ComplexModulus(u00);
+        let s = ComplexModulus(u10);
+        let gamma = 2.0 * ArcTan2(s, c);
 
+        // In the Rz(beta) Ry(gamma) Rz(delta) convention, the
+        // diagonal phases determine alpha and beta+delta. At either
+        // singular endpoint, choose delta=0 and use the nonzero pair.
+        if c == 0.0 {
+            let phase01 = ComplexPhase(u01);
+            let phase10 = ComplexPhase(u10);
+            let alpha = 0.5 * (phase01 + phase10 - PI());
+            return EulerAngles(alpha, phase10 - phase01 + PI(), gamma, 0.0);
+        }
         let phase00 = ComplexPhase(u00);
-        let phase10 = ComplexPhase(u10);
-        let phase01 = ComplexPhase(u01);
         let phase11 = ComplexPhase(u11);
-
         let alpha = 0.5 * (phase00 + phase11);
-        let beta = phase00 - phase10;
-        let delta = phase00 - phase01;
-
-        return EulerAngles(alpha, beta, gamma, delta);
+        if s == 0.0 {
+            return EulerAngles(alpha, phase11 - phase00, gamma, 0.0);
+        }
+        let phase10 = ComplexPhase(u10);
+        return EulerAngles(alpha, phase10 - phase00, gamma, phase11 - phase10);
     }
 
     // Givens rotation angle between two real components: theta such that
